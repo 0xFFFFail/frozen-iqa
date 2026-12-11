@@ -1,0 +1,545 @@
+{
+  "t1.K": {
+    "from": "round15/round15_r153.json::test_reads/K",
+    "value": {
+      "point": 0.9392767011825125,
+      "ci95": [
+        0.9327360553751538,
+        0.9448622152418554
+      ]
+    }
+  },
+  "t1.K+both": {
+    "from": "round15/round15_r153.json::test_reads/K+both",
+    "value": {
+      "point": 0.9483253973942326,
+      "ci95": [
+        0.9426320042817139,
+        0.9531807821166816
+      ]
+    }
+  },
+  "t2.kadid.depth_minus_both": {
+    "from": "round16/round16_r162v.json::kadid/rules/depth_minus_both",
+    "value": {
+      "point": 0.010939189182948006,
+      "ci95": [
+        -0.0011924535505797,
+        0.020965133345437034
+      ]
+    }
+  },
+  "t2.uhd.depth_minus_both": {
+    "from": "round16/round16_r162v.json::uhdiqa/rules/depth_minus_both",
+    "value": {
+      "point": 0.007182964494732769,
+      "ci95": [
+        -0.0017361215842380594,
+        0.016091377227874338
+      ]
+    }
+  },
+  "t2.live.K": {
+    "from": "round16/round16_r163v.json::sets/clive/home/K",
+    "value": {
+      "point": 0.8862323069879607,
+      "ci95": [
+        0.8655805080129448,
+        0.8998410552152708
+      ]
+    }
+  },
+  "t2.live.K+depth": {
+    "from": "round16/round16_r163v.json::sets/clive/home/K+depth",
+    "value": {
+      "point": 0.8995110388904933,
+      "ci95": [
+        0.880025678319113,
+        0.9119724461225085
+      ]
+    }
+  },
+  "t2.live.gain": {
+    "from": "round16/round16_r163v.json::sets/clive/rules/depth_gain",
+    "value": {
+      "point": 0.013278731902532592,
+      "ci95": [
+        0.007601266435797308,
+        0.019709141392501392
+      ]
+    }
+  },
+  "t2.live.depth_minus_both": {
+    "from": "round16/round16_r163v.json::sets/clive/rules/depth_minus_both",
+    "value": {
+      "point": 0.0023478975919780654,
+      "ci95": [
+        -0.0022395319461698594,
+        0.0071546178010494935
+      ]
+    }
+  },
+  "b1.own__K": {
+    "from": "round16/round16_r165v.json::reads/own__K",
+    "value": {
+      "point": 0.9360701677285892,
+      "ci95": [
+        0.9323252075439259,
+        0.9390482887514581
+      ]
+    }
+  },
+  "b1.own__S": {
+    "from": "round16/round16_r165v.json::reads/own__S",
+    "value": {
+      "point": 0.9475238295502655,
+      "ci95": [
+        0.9443826529814011,
+        0.9498919936474348
+      ]
+    }
+  },
+  "b1.own__M": {
+    "from": "round16/round16_r165v.json::reads/own__M",
+    "value": {
+      "point": 0.9361551607467792,
+      "ci95": [
+        0.9324059132193178,
+        0.9391215298461881
+      ]
+    }
+  },
+  "b1.own__C": {
+    "from": "round16/round16_r165v.json::reads/own__C",
+    "value": {
+      "point": 0.9473121749156072,
+      "ci95": [
+        0.944235895189956,
+        0.9497017680621808
+      ]
+    }
+  },
+  "b1.own__A": {
+    "from": "round16/round16_r165v.json::reads/own__A",
+    "value": {
+      "point": 0.945261926910707,
+      "ci95": [
+        0.9420415426960113,
+        0.9477269045381808
+      ]
+    }
+  },
+  "b1.S_minus_K": {
+    "from": "round16/round16_r165v.json::S_minus_K_own",
+    "value": {
+      "point": 0.011453661821676286,
+      "ci95": [
+        0.009963061497944764,
+        0.013089431536846555
+      ]
+    }
+  },
+  "b1.S_minus_M.own": {
+    "from": "round16/round16_r165v.json::S_minus_M/own",
+    "value": {
+      "point": 0.011368668803486304,
+      "ci95": [
+        0.009862595953878011,
+        0.01304047692763687
+      ]
+    }
+  },
+  "b1.S_minus_M.matched": {
+    "from": "round16/round16_r165v.json::S_minus_M/matched",
+    "value": {
+      "point": 0.01205321043941765,
+      "ci95": [
+        0.010521829708369837,
+        0.013793411775982669
+      ]
+    }
+  },
+  "b1.C_minus_S": {
+    "from": "round16/round16_r165v.json::form_differences/C_minus_S",
+    "value": {
+      "point": -0.00021165463465833145,
+      "ci95": [
+        -0.0004129854489069329,
+        -5.08238011249502e-06
+      ]
+    }
+  },
+  "b1.A_minus_S": {
+    "from": "round16/round16_r165v.json::form_differences/A_minus_S",
+    "value": {
+      "point": -0.0022619026395584996,
+      "ci95": [
+        -0.00323714370637703,
+        -0.0014283985066665618
+      ]
+    }
+  },
+  "b1.capacity_share": {
+    "from": "round16/round16_r165v.json::capacity_share_M_recovers_of_S_minus_K",
+    "value": {
+      "point": 0.007420597841393547,
+      "ci95": [
+        -0.05002550397689912,
+        0.06225367408892582
+      ]
+    }
+  },
+  "c1.images_per_second": {
+    "from": "round18a/c5_timing.json::parts/features/images_per_second",
+    "value": 29.734767441444
+  },
+  "c1.wall_s": {
+    "from": "round18a/c5_timing.json::parts/features/wall_s",
+    "value": 16.815332455000316
+  },
+  "c1.n_timed": {
+    "from": "round18a/c5_timing.json::parts/features/n_timed_photos",
+    "value": 500
+  },
+  "c1.build_minutes": {
+    "from": "round18a/c5_timing.json::parts/features/extrapolated_to_10073/minutes",
+    "value": 5.646028127307273
+  },
+  "c1.refit_fixed_t4_s": {
+    "from": "round18a/_c5_parts/refit_t4.json::final_fit_carried_settings_s",
+    "value": 12.934034199999587
+  },
+  "c1.refit_select_t4_s": {
+    "from": "round18a/_c5_parts/refit_t4.json::inner_cv_plus_final_fit_s",
+    "value": 139.699185700003
+  },
+  "c1.serve_gpu_b1_ms": {
+    "from": "round18a/_c5_parts/serve_cuda.json::results/batch_1/request_ms/total/median",
+    "value": 44.08320649963571
+  },
+  "c1.serve_gpu_b32_ms": {
+    "from": "round18a/_c5_parts/serve_cuda.json::results/batch_32/per_image_ms_total/median",
+    "value": 37.14460575008616
+  },
+  "c1.serve_cpu_b1_ms": {
+    "from": "round18a/_c5_parts/serve_cpu.json::results/batch_1/request_ms/total/median",
+    "value": 1372.4693130061496
+  },
+  "c1.serve_cpu_requests": {
+    "from": "round18a/_c5_parts/serve_cpu.json::results/batch_1/requests_timed",
+    "value": 5
+  },
+  "c1.lora_train_eval_min": {
+    "from": "round18b/round18b_lora.json::sum_train_plus_eval_minutes",
+    "value": 34.24297229846319
+  },
+  "c1.lora_final_min": {
+    "from": "round18b/round18b_lora.json::final_train_minutes",
+    "value": 14.956820388635
+  },
+  "e1.K.labels": {
+    "from": "round16/round16_r164.json::cross_at_50_labels/e4b/K/labels_only",
+    "value": {
+      "point": 0.7822142502190965,
+      "ci95": [
+        0.7572002555944977,
+        0.8042282131769073
+      ]
+    }
+  },
+  "e1.K.prior": {
+    "from": "round16/round16_r164.json::cross_at_50_labels/e4b/K/row_D",
+    "value": {
+      "point": 0.8548599410443412,
+      "ci95": [
+        0.8379179913046633,
+        0.8696617870627011
+      ]
+    }
+  },
+  "e1.K.gain": {
+    "from": "round16/round16_r164.json::cross_at_50_labels/e4b/K/fixed_prior_minus_labels_only",
+    "value": {
+      "point": 0.07264569082524464,
+      "ci95": [
+        0.053366038210426674,
+        0.09381104904262344
+      ]
+    }
+  },
+  "e1.KD.labels": {
+    "from": "round16/round16_r164.json::cross_at_50_labels/e4b/KD/labels_only",
+    "value": {
+      "point": 0.7932146370293274,
+      "ci95": [
+        0.7714696425581609,
+        0.8132063984941338
+      ]
+    }
+  },
+  "e1.KD.prior": {
+    "from": "round16/round16_r164.json::cross_at_50_labels/e4b/KD/row_D",
+    "value": {
+      "point": 0.8664036267820924,
+      "ci95": [
+        0.8509402401938931,
+        0.8801984150940126
+      ]
+    }
+  },
+  "e1.KD.gain": {
+    "from": "round16/round16_r164.json::cross_at_50_labels/e4b/KD/fixed_prior_minus_labels_only",
+    "value": {
+      "point": 0.07318898975276492,
+      "ci95": [
+        0.055736834170399895,
+        0.09267772162792673
+      ]
+    }
+  },
+  "t5.registered.K+depth.mean": {
+    "from": "round17/r172.json::registered/arms/K+depth/mean",
+    "value": 0.8816514966414447
+  },
+  "t6.held.regret_kd": {
+    "from": "round18a/round18a_c2.json::pick/regret/K+depth",
+    "value": {
+      "point": 0.33487804878048766,
+      "ci95": [
+        0.2692682926829267,
+        0.4139146341463413
+      ]
+    }
+  },
+  "t6.held.image_kd": {
+    "from": "round18a/round18a_c2.json::image_srcc/K+depth",
+    "value": {
+      "point": 0.8569509376458363,
+      "ci95": [
+        0.8237271584573572,
+        0.8889855466517778
+      ]
+    }
+  },
+  "t6.held.between_kd": {
+    "from": "round18a/round18a_c2.json::between_cell_srcc_level/K+depth",
+    "value": {
+      "point": 0.981568045022368,
+      "ci95": null
+    }
+  },
+  "t6.held.within_kd": {
+    "from": "round18a/round18a_c2.json::within_cell_srcc_kdepth",
+    "value": {
+      "point": 0.29710149668220315,
+      "ci95": [
+        0.17842311384050052,
+        0.3980431926387159
+      ]
+    }
+  },
+  "t6.held.exact_kd_cp": {
+    "from": "round18b/round18b_uncertainty.json::c2_exact_best/K+depth/clopper_pearson_95",
+    "value": [
+      0.0,
+      0.08604383629402844
+    ]
+  },
+  "t6.held.exact_lookup_cp": {
+    "from": "round18b/round18b_uncertainty.json::c2_exact_best/lookup/clopper_pearson_95",
+    "value": [
+      0.0715152881522945,
+      0.3205608794489096
+    ]
+  },
+  "t6.held.lookup_minus_kd_image": {
+    "from": "round18a/round18a_c2.json::primary_image_srcc_lookup_minus_kdepth",
+    "value": {
+      "point": 0.0835172177494059,
+      "ci95": [
+        0.049917668465342555,
+        0.11546248370577059
+      ]
+    }
+  },
+  "t6.held.lookup_minus_kd_between": {
+    "from": "round18a/round18a_c2.json::between_cell_srcc_lookup_minus_kdepth",
+    "value": {
+      "point": 0.014266043561621422,
+      "ci95": [
+        0.0106158569063499,
+        0.01818934005806536
+      ]
+    }
+  },
+  "f1.dev.image_lookup": {
+    "from": "round17/round17_r170.json::r17_1/image_srcc_dev_rows/cheat",
+    "value": {
+      "point": 0.9407756695844561,
+      "ci95": [
+        0.9353103304822716,
+        0.9483769523408458
+      ]
+    }
+  },
+  "f1.dev.image_kd": {
+    "from": "round17/round17_r170.json::r17_1/image_srcc_dev_rows/K+depth",
+    "value": {
+      "point": 0.8706629644271106,
+      "ci95": [
+        0.8521471884880724,
+        0.9114701271269731
+      ]
+    }
+  },
+  "f1.dev.regret_lookup": {
+    "from": "round17/round17_r170.json::r17_1/picks/cheat/regret",
+    "value": {
+      "point": 0.1758842592592592,
+      "ci95": [
+        0.136988705943847,
+        0.21730604247104224
+      ]
+    }
+  },
+  "f1.dev.regret_kd": {
+    "from": "round17/round17_r170.json::r17_1/picks/K+depth/regret",
+    "value": {
+      "point": 0.33582407407407405,
+      "ci95": [
+        0.27030356753812623,
+        0.4125543859649123
+      ]
+    }
+  },
+  "f1.dev.between_lookup": {
+    "from": "round17/round17_r175.json::between_cell_srcc_cheat_sheet",
+    "value": {
+      "point": 0.9914678649495426,
+      "ci95": null
+    }
+  },
+  "f1.dev.between_kd": {
+    "from": "round17/round17_r175.json::between_cell_srcc/K+depth",
+    "value": {
+      "point": 0.9794607580989224,
+      "ci95": null
+    }
+  },
+  "f1.dev.within_kd": {
+    "from": "round17/round17_r175.json::within_cell_srcc/K+depth",
+    "value": {
+      "point": 0.2300165662511852,
+      "ci95": [
+        0.10546695054784473,
+        0.30831730098832527
+      ]
+    }
+  },
+  "f1.dev.between_depth_gain": {
+    "from": "round17/round17_r175.json::depth_gain_between_cell",
+    "value": {
+      "point": 0.007517799682661086,
+      "ci95": [
+        0.005172898900319389,
+        0.009677772492957162
+      ]
+    }
+  },
+  "f1.dev.within_depth_gain": {
+    "from": "round17/round17_r175.json::primary_depth_gain_within_cell",
+    "value": {
+      "point": 0.0400539461136786,
+      "ci95": [
+        -0.0223638633477377,
+        0.09984822157403697
+      ]
+    }
+  },
+  "t6.panel.held.raters": {
+    "from": "round19/r191_promoted.json::panels/side_local/half_panel_agreement",
+    "value": {
+      "point": 0.596359493925698,
+      "ci95": [
+        0.5523761329202682,
+        0.6205835527005776
+      ]
+    }
+  },
+  "t6.panel.held.reader": {
+    "from": "round19/r191_promoted.json::panels/side_local/reader_v_panel/A",
+    "value": {
+      "point": 0.2659648596897009,
+      "ci95": [
+        0.16068023298215545,
+        0.356172610559985
+      ]
+    }
+  },
+  "t6.panel.held.gap": {
+    "from": "round19/r191_promoted.json::panels/side_local/paired_human_minus_reader/A",
+    "value": {
+      "point": 0.3303946342359971,
+      "ci95": [
+        0.23438705102547588,
+        0.42649549484744
+      ]
+    }
+  },
+  "f1.panel.dev.raters": {
+    "from": "round19/r191.json::panels/side_local/half_panel_agreement",
+    "value": {
+      "point": 0.5687061720789053,
+      "ci95": [
+        0.5040625220435472,
+        0.5914237827306147
+      ]
+    }
+  },
+  "f1.panel.dev.reader": {
+    "from": "round19/r191.json::panels/side_local/reader_v_panel/A",
+    "value": {
+      "point": 0.20237970972375727,
+      "ci95": [
+        0.08776651017244842,
+        0.2843655176766867
+      ]
+    }
+  },
+  "f1.panel.dev.gap": {
+    "from": "round19/r191.json::panels/side_local/paired_human_minus_reader/A",
+    "value": {
+      "point": 0.366326462355148,
+      "ci95": [
+        0.2549027430897753,
+        0.4699965115698959
+      ]
+    }
+  },
+  "d1.official": {
+    "from": "round15/round15_r153.json::test_reads/K+depth",
+    "value": {
+      "point": 0.9478172255515342,
+      "ci95": [
+        0.942126501786809,
+        0.9526273530412699
+      ]
+    }
+  },
+  "d1.qalign_lists": {
+    "from": "round16c/protocol_sensitivity.json::table/K+depth/qalign/koniq/nodedup/srcc_mean",
+    "value": 0.9475567440985402
+  },
+  "d1.random80": {
+    "from": "round16c/protocol_sensitivity.json::table/K+depth/random80/koniq/nodedup/srcc_mean",
+    "value": 0.9486076989337807
+  },
+  "d1.lgdm_full.median": {
+    "from": "round18b/round18b_koniq_lgdm.json::srcc/median",
+    "value": 0.9488671032726597
+  },
+  "d1.lgdm_dedup": {
+    "from": "round16c/protocol_sensitivity.json::table/K+depth/lgdm/koniq/dedup/srcc_median",
+    "value": 0.9483515120539389
+  }
+}

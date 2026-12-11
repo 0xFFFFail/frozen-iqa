@@ -1,0 +1,5 @@
+[
+  {"name": "KonIQ-10k test (quickstart run)",
+   "predictions": "../quickstart_out/test_predictions.npz", "pred_key": "pred",
+   "labels": "../quickstart_out/test_predictions.npz", "label_key": "y"}
+]
