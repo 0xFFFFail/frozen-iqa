@@ -12,8 +12,10 @@ with the full settings grid (used by the CLI).
 |---|---|
 | This reader (frozen SigLIP2, three depths, closed form) | **0.948** |
 | Plain linear ridge on the same features | 0.943 |
-| Released OneAlign checkpoint, rerun on the same images | 0.941 |
-| Published Q-Align, DeQA-Score, TeMu-IQA | 0.940 to 0.946 |
+| Released OneAlign checkpoint (8B), rerun on the same images | 0.941 |
+| Released Q-ReAlign Pro checkpoint (9B), rerun on the same images | 0.950 (difference within noise) |
+| Published Q-Align, DeQA-Score, TeMu-IQA (CLIP-L) | 0.940 to 0.946 |
+| Published TeMu-IQA with a larger encoder (ViT-H) | 0.951 |
 | LoRA fine-tune of the same encoder | 0.958 |
 
 The official KonIQ-10k test split informed recipe design. KADID-10k and UHD-IQA were held out from design.
