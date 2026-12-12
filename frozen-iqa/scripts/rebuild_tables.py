@@ -9,16 +9,16 @@ The manifest is a json list; each entry names a row of a results table:
      "expected_srcc": 0.9478172255515342, "tol": 1e-9}    # expected_* and tol are optional
 Paths are relative to the manifest. Prediction and label rows must be in the same order. Exit status 1 if any number misses its tolerance.
 
-Mode 2, the paper's Tables 1 to 6, B1, B2, C1, D1, E1 and F1, and the numbers it prints in running text (group "prose"):
+Mode 2, the paper's Tables 1 to 6, B1, B2, C1, D1, E1 and F1, and selected prose (group "prose"):
     python scripts/rebuild_tables.py --all [--supplement ../supplement] [--table 4] [--boot 2000]      # --table: 1 to 6, B1, B2, C1, D1, E1, F1 or prose
-Reads the per-image predictions, labels and stored summaries in the supplement folder and prints, for every cell of the paper's tables
-(listed in scripts/table_cells.py), the paper's printed text beside the value found, with a status:
+Reads the per-image predictions, labels and stored summaries and prints each expected value (from scripts/table_cells.py,
+including the revised SPAQ and UHD-IQA results) beside the value found, with a status:
     RECOMPUTED  rebuilt here from per-image predictions and labels (SRCC, paired differences, and percentile intervals from the
                 seeded group resamples of the paper's evaluation section);
     READ        taken from a stored summary (a number computed when the result was produced; the per-image predictions behind it
                 were not kept). It shows that the paper quotes the stored value; it does not reproduce it;
     QUOTED      printed in the cited paper, not produced by us, never checked.
-Every value is compared with the paper at the precision the paper prints. Exit status 1 if any RECOMPUTED or READ cell differs.
+Exit status 1 if any RECOMPUTED or READ cell differs at the printed precision.
 """
 import argparse
 import csv
@@ -76,12 +76,13 @@ class Store:
 
     def __init__(self, root, boot):
         self.root, self.boot = Path(root), boot
-        self._npz, self._W, self._yr, self._draws = {}, {}, {}, {}
+        self._npz, self._W, self._yr, self._draws, self._splits = {}, {}, {}, {}, {}
 
     def npz(self, rel):
         if rel not in self._npz:
             p = self.root / "data" / rel
-            self._npz[rel] = {k: v for k, v in np.load(p, allow_pickle=False).items()}
+            with np.load(p, allow_pickle=False) as archive:
+                self._npz[rel] = dict(archive.items())
         return self._npz[rel]
 
     def weights(self, rel, seed):
@@ -89,9 +90,27 @@ class Store:
         key = (rel, seed)
         if key not in self._W:
             z = self.npz(rel)
-            u = np.unique(z["universe"] if "universe" in z else z["group"])
+            if rel in ("table2/uhd_test.npz", "tableB2/uhdiqa.npz"):
+                u = np.unique(z["group"])
+            else:
+                u = np.unique(z.get("universe", z["group"]))
             self._W[key] = (u, ev.group_weights(np.arange(len(u)), self.boot, seed))
         return self._W[key]
+
+    def split_rows(self, rel):
+        if rel not in self._splits:
+            z = self.npz(rel)
+            split = z.get("split", np.zeros(len(z["group"]), int))
+            selected = {}
+            for s in np.unique(split):
+                rows = np.flatnonzero(split == s)
+                if rel in ("table2/spaq_ten_splits.npz", "table4/spaq_adaptation_ten_splits.npz"):
+                    by_id = rows[np.argsort(z["ids"][rows], kind="stable")]
+                    first = np.unique(z["group"][by_id], return_index=True)[1]
+                    rows = np.sort(by_id[first])
+                selected[s] = rows
+            self._splits[rel] = selected
+        return self._splits[rel]
 
     def draws(self, rel, seed, pred, ykey):
         """[1 + boot] SRCC draws of one arm: the weighted SRCC in each split, averaged over splits (row 0 is the point)."""
@@ -99,15 +118,18 @@ class Store:
         if key not in self._draws:
             z = self.npz(rel)
             u, Wg = self.weights(rel, seed)
-            split = z["split"] if "split" in z else np.zeros(len(z["group"]), int)
             out = []
-            for s in np.unique(split):
-                m = split == s
-                W = Wg[:, np.searchsorted(u, z["group"][m])]
+            for s, rows in self.split_rows(rel).items():
+                groups = z["group"][rows]
+                cols = np.searchsorted(u, groups)
+                if np.any(cols == len(u)) or not np.array_equal(u[cols], groups):
+                    raise ValueError(f"{rel} has evaluation groups outside its resampling universe")
+                W = Wg[:, cols]
+                p, y = ev._ranking_inputs(z[pred][rows], z[ykey][rows], ndim=1)
                 yk = (rel, seed, int(s), ykey)
                 if yk not in self._yr:
-                    self._yr[yk] = ev._wrank(np.asarray(z[ykey][m], float), W)
-                out.append(ev._wcorr(ev._wrank(np.asarray(z[pred][m], float), W), self._yr[yk], W))
+                    self._yr[yk] = ev._wrank(y, W)
+                out.append(ev._wcorr(ev._wrank(p, W), self._yr[yk], W))
             self._draws[key] = np.mean(out, axis=0)
         return self._draws[key]
 
@@ -225,7 +247,7 @@ def run_all(root, only, boot):
     S = Store(root, boot)
     summaries = json.loads((Path(root) / "data" / "stored_summaries.json").read_text())
     tally, bad = {}, []
-    print(f"{'table':5s} {'row / column':78s} {'paper':>30s}  {'found':>30s}  status")
+    print(f"{'table':5s} {'row / column':78s} {'expected':>30s}  {'found':>30s}  status")
     for c in CELLS:
         if only and str(c["table"]) != str(only):
             continue
@@ -249,14 +271,14 @@ def run_all(root, only, boot):
     for t, d in tally.items():
         print(f"  {'Prose' if t == 'prose' else 'Table ' + str(t)}: " + "; ".join(f"{k} {n}" + (f" ({m} MISMATCH)" if m else "") for k, (n, m) in d.items()))
     for c, found in bad:
-        print(f"MISMATCH {'Table ' if c['table'] != 'prose' else ''}{c['table']} {c['row']} / {c['col']}: paper {c['paper']}, found {found}")
+        print(f"MISMATCH {'Table ' if c['table'] != 'prose' else ''}{c['table']} {c['row']} / {c['col']}: expected {c['paper']}, found {found}")
     return 1 if bad else 0
 
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("manifest", nargs="?")
-    ap.add_argument("--all", action="store_true", help="check every cell of the paper's tables, and the numbers it prints in text, against the supplement")
+    ap.add_argument("--all", action="store_true", help="check the registered table cells and selected prose against the supplement")
     ap.add_argument("--supplement", default=str(HERE.parents[1] / "supplement"))
     ap.add_argument("--table", help="only this table (1 to 6, B1, B2, C1, D1, E1, F1) or the text numbers (prose)")
     ap.add_argument("--boot", type=int, default=2000)

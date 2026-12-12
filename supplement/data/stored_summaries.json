@@ -541,5 +541,534 @@
   "d1.lgdm_dedup": {
     "from": "round16c/protocol_sensitivity.json::table/K+depth/lgdm/koniq/dedup/srcc_median",
     "value": 0.9483515120539389
+  },
+  "protocol_2026_12_12": {
+    "from": "frozen-iqa/scripts/rebuild_tables.py; 2,000 draws",
+    "value": [
+      {
+        "table": 2,
+        "row": "UHD-IQA, official test (n = 900)",
+        "column": "K",
+        "from": "table2/uhd_test.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.76689301808882,
+          "ci95": [
+            0.7332492460057493,
+            0.7945925356033664
+          ]
+        }
+      },
+      {
+        "table": 2,
+        "row": "UHD-IQA, official test (n = 900)",
+        "column": "K+depth",
+        "from": "table2/uhd_test.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.7948850527413855,
+          "ci95": [
+            0.7627433669443097,
+            0.8204397950491489
+          ]
+        }
+      },
+      {
+        "table": 2,
+        "row": "UHD-IQA, official test (n = 900)",
+        "column": "Depth gain, K+depth minus K",
+        "from": "table2/uhd_test.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.0279920346525655,
+          "ci95": [
+            0.015296474375836847,
+            0.040775535716922245
+          ]
+        }
+      },
+      {
+        "table": 2,
+        "row": "SPAQ, ten 80 / 20 splits",
+        "column": "K",
+        "from": "table2/spaq_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.9260423488442159,
+          "ci95": [
+            0.9229381232320779,
+            0.9285844332241248
+          ]
+        }
+      },
+      {
+        "table": 2,
+        "row": "SPAQ, ten 80 / 20 splits",
+        "column": "K+depth",
+        "from": "table2/spaq_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.9280654516641136,
+          "ci95": [
+            0.9250600913064733,
+            0.93052384207802
+          ]
+        }
+      },
+      {
+        "table": 2,
+        "row": "SPAQ, ten 80 / 20 splits",
+        "column": "Depth gain, K+depth minus K",
+        "from": "table2/spaq_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.002023102819897704,
+          "ci95": [
+            0.0010870542575593333,
+            0.0029298891077264655
+          ]
+        }
+      },
+      {
+        "table": 2,
+        "row": "SPAQ, ten 80 / 20 splits",
+        "column": "K+depth minus K+both",
+        "from": "table2/spaq_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": -0.0008702357091414648,
+          "ci95": [
+            -0.0015607587957853497,
+            -0.0002079688371969343
+          ]
+        }
+      },
+      {
+        "table": 3,
+        "row": "UHD-IQA: best single depth, chosen in training folds",
+        "column": "Its SRCC",
+        "from": "table2/uhd_test.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.786024786098386,
+          "ci95": [
+            0.7554176060637809,
+            0.8151916886495177
+          ]
+        }
+      },
+      {
+        "table": 3,
+        "row": "UHD-IQA: best single depth, chosen in training folds",
+        "column": "K+depth",
+        "from": "table2/uhd_test.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.7948850527413855
+        }
+      },
+      {
+        "table": 3,
+        "row": "UHD-IQA: best single depth, chosen in training folds",
+        "column": "K+depth minus comparison",
+        "from": "table2/uhd_test.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.008860266642999548,
+          "ci95": [
+            -0.003386533142904344,
+            0.020895552968298467
+          ]
+        }
+      },
+      {
+        "table": 4,
+        "row": "Final layer, five attributes",
+        "column": "Generic encoder",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.8270389378851496
+        }
+      },
+      {
+        "table": 4,
+        "row": "Final layer, five attributes",
+        "column": "Adapted encoder",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.8602309715751255
+        }
+      },
+      {
+        "table": 4,
+        "row": "Final layer, five attributes",
+        "column": "Adaptation gain",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.03319203368997595,
+          "ci95": [
+            0.03047997738412227,
+            0.03614472891573862
+          ]
+        }
+      },
+      {
+        "table": 4,
+        "row": "Three depths (K+depth), five attributes",
+        "column": "Generic encoder",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.8592811085079188
+        }
+      },
+      {
+        "table": 4,
+        "row": "Three depths (K+depth), five attributes",
+        "column": "Adapted encoder",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.8633320306824267
+        }
+      },
+      {
+        "table": 4,
+        "row": "Three depths (K+depth), five attributes",
+        "column": "Adaptation gain",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.004050922174507976,
+          "ci95": [
+            0.0032054015418822787,
+            0.0049369803664686615
+          ]
+        }
+      },
+      {
+        "table": 4,
+        "row": "Final layer, MOS",
+        "column": "Generic encoder",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.910016836015437
+        }
+      },
+      {
+        "table": 4,
+        "row": "Final layer, MOS",
+        "column": "Adapted encoder",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.93259660763424
+        }
+      },
+      {
+        "table": 4,
+        "row": "Final layer, MOS",
+        "column": "Adaptation gain",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.02257977161880298,
+          "ci95": [
+            0.02037431157573657,
+            0.024932271749585917
+          ]
+        }
+      },
+      {
+        "table": 4,
+        "row": "Three depths (K+depth), MOS",
+        "column": "Generic encoder",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.9280571403515481
+        }
+      },
+      {
+        "table": 4,
+        "row": "Three depths (K+depth), MOS",
+        "column": "Adapted encoder",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.9326957162122212
+        }
+      },
+      {
+        "table": 4,
+        "row": "Three depths (K+depth), MOS",
+        "column": "Adaptation gain",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.0046385758606731775,
+          "ci95": [
+            0.003637040186545826,
+            0.00564596076185446
+          ]
+        }
+      },
+      {
+        "table": "B2",
+        "row": "CLIP-L/14, UHD-IQA",
+        "column": "K",
+        "from": "tableB2/uhdiqa.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.7159741064548879
+        }
+      },
+      {
+        "table": "B2",
+        "row": "CLIP-L/14, UHD-IQA",
+        "column": "K+depth",
+        "from": "tableB2/uhdiqa.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.7441170555844941
+        }
+      },
+      {
+        "table": "B2",
+        "row": "CLIP-L/14, UHD-IQA",
+        "column": "K+depth minus K",
+        "from": "tableB2/uhdiqa.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.028142949129606243,
+          "ci95": [
+            0.014357429438057923,
+            0.041404508139859623
+          ]
+        }
+      },
+      {
+        "table": "B2",
+        "row": "CLIP-L/14, UHD-IQA",
+        "column": "K+depth minus best single",
+        "from": "tableB2/uhdiqa.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.028142949129606243,
+          "ci95": [
+            0.014357429438057923,
+            0.041404508139859623
+          ]
+        }
+      },
+      {
+        "table": "B2",
+        "row": "DINOv2-L, UHD-IQA",
+        "column": "K",
+        "from": "tableB2/uhdiqa.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.663736092332118
+        }
+      },
+      {
+        "table": "B2",
+        "row": "DINOv2-L, UHD-IQA",
+        "column": "K+depth",
+        "from": "tableB2/uhdiqa.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.6826171428024379
+        }
+      },
+      {
+        "table": "B2",
+        "row": "DINOv2-L, UHD-IQA",
+        "column": "K+depth minus K",
+        "from": "tableB2/uhdiqa.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.01888105047031985,
+          "ci95": [
+            0.0055145521327503305,
+            0.03225036862829641
+          ]
+        }
+      },
+      {
+        "table": "B2",
+        "row": "DINOv2-L, UHD-IQA",
+        "column": "K+depth minus best single",
+        "from": "tableB2/uhdiqa.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.008831394043443574,
+          "ci95": [
+            -0.0013641311252523406,
+            0.019375591248572088
+          ]
+        }
+      },
+      {
+        "table": "prose",
+        "row": "Section 6.2",
+        "column": "adapted final layer minus generic K+depth, attributes",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.0009498630672067909
+        }
+      },
+      {
+        "table": "prose",
+        "row": "Appendix C, Adapt once",
+        "column": "interaction of readout and adaptation, attributes",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.029141111515467943,
+          "ci95": [
+            0.026570722034793038,
+            0.031914929522275697
+          ]
+        }
+      },
+      {
+        "table": "prose",
+        "row": "Appendix C, Adapt once",
+        "column": "interaction of readout and adaptation, MOS",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.017941195758129802,
+          "ci95": [
+            0.015823733681800015,
+            0.020253148239212183
+          ]
+        }
+      },
+      {
+        "table": "prose",
+        "row": "Appendix C, Adapt once",
+        "column": "adapted final layer minus generic K+depth, MOS",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.004539467282691945
+        }
+      },
+      {
+        "table": "prose",
+        "row": "Appendix C, Adapt once",
+        "column": "adapted final layer minus adapted K+depth, MOS",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": -9.910857798123285e-05,
+          "ci95": [
+            -0.0011923926049541428,
+            0.0009938440139113764
+          ]
+        }
+      },
+      {
+        "table": "prose",
+        "row": "Appendix C, Adapt once",
+        "column": "adapted K+depth minus adapted final layer, attributes",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.003101059107301213,
+          "ci95": [
+            0.0015620296431546755,
+            0.00460655122653794
+          ]
+        }
+      },
+      {
+        "table": "prose",
+        "row": "Section 7.2",
+        "column": "K+depth, UHD-IQA official test",
+        "from": "table2/uhd_test.npz",
+        "seed": 16191,
+        "value": {
+          "point": 0.7948850527413855
+        }
+      },
+      {
+        "table": "prose",
+        "row": "Appendix C, Adapt once",
+        "column": "Adapted minus generic K+depth, brightness",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.003908381397527361,
+          "ci95": [
+            0.0025156556642847968,
+            0.005270870918509615
+          ]
+        }
+      },
+      {
+        "table": "prose",
+        "row": "Appendix C, Adapt once",
+        "column": "Adapted minus generic K+depth, colorfulness",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.0032672306793968264,
+          "ci95": [
+            0.001910487812287437,
+            0.004686978788873463
+          ]
+        }
+      },
+      {
+        "table": "prose",
+        "row": "Appendix C, Adapt once",
+        "column": "Adapted minus generic K+depth, contrast",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.004008478010873229,
+          "ci95": [
+            0.002818898988349863,
+            0.0052412763688772035
+          ]
+        }
+      },
+      {
+        "table": "prose",
+        "row": "Appendix C, Adapt once",
+        "column": "Adapted minus generic K+depth, noisiness",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.0036282254667439062,
+          "ci95": [
+            0.00256366404787709,
+            0.00467458722170335
+          ]
+        }
+      },
+      {
+        "table": "prose",
+        "row": "Appendix C, Adapt once",
+        "column": "Adapted minus generic K+depth, sharpness",
+        "from": "table4/spaq_adaptation_ten_splits.npz",
+        "seed": 16192,
+        "value": {
+          "point": 0.00544229531799878,
+          "ci95": [
+            0.00454344885990936,
+            0.006376687282115452
+          ]
+        }
+      }
+    ]
   }
 }
