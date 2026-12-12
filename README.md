@@ -52,4 +52,15 @@ python examples/koniq_quickstart.py --images PATH/TO/koniq10k/1024x768 --csv PAT
 }
 ```
 
-Code: MIT licence. Paper and data: CC BY 4.0.
+## Licence and dataset attribution
+
+The [MIT licence](frozen-iqa/LICENSE) covers our code and derived predictions only. Dataset labels remain under
+their owners' terms. The [supplement README](supplement/README.md#dataset-attribution) describes the fields and
+how they were packaged.
+
+| Dataset | Citation | Label terms |
+|---|---|---|
+| KonIQ-10k | Hosu, Lin, Szirányi and Saupe, *An Ecologically Valid Database for Deep Learning of Blind Image Quality Assessment*, IEEE TIP (2020). [Paper](https://doi.org/10.1109/TIP.2020.2967829) | [CC BY 4.0 for non-image data](https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/DARUS-2435) |
+| SPAQ | Fang, Zhu, Zeng, Ma and Wang, *Perceptual Quality Assessment of Smartphone Photography*, CVPR (2020). [Paper](https://doi.org/10.1109/CVPR42600.2020.00373) | [See the dataset's terms](https://github.com/h4nwei/SPAQ) |
+| KADID-10k | Lin, Hosu and Saupe, *KADID-10k: A Large-scale Artificially Distorted IQA Database*, QoMEX (2019). [Paper](https://doi.org/10.1109/QoMEX.2019.8743252) | [See the dataset's terms](https://database.mmsp-kn.de/kadid-10k-database.html) |
+| UHD-IQA | Hosu, Agnolucci, Wiedemann, Iso and Saupe, *UHD-IQA Benchmark Database: Pushing the Boundaries of Blind Photo Quality Assessment* (2024). [Paper](https://arxiv.org/abs/2406.17472) | [See the dataset's terms](https://database.mmsp-kn.de/uhd-iqa-benchmark-database.html) |
