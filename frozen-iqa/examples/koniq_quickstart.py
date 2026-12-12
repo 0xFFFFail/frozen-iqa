@@ -14,6 +14,7 @@ import numpy as np
 
 import frozen_iqa
 from frozen_iqa import evaluate
+from frozen_iqa.features import align
 
 
 def main():
@@ -48,17 +49,20 @@ def main():
         frozen_iqa.extract(listing, feats, device=a.device, model_path=a.model_path)
     t_extract = time.perf_counter() - t0
 
+    train = [r for r in rows if r["set"] == "training"]
+    test = [r for r in rows if r["set"] == "test"]
+    with np.load(feats, allow_pickle=False) as archive:
+        test_rows = align(archive["ids"], [r["image_name"] for r in train + test])[len(train):]
+
     t0 = time.perf_counter()
     frozen_iqa.fit(feats, work / "labels.csv", work / "model.npz", score_col="score", where="set=training")
     t_fit = time.perf_counter() - t0
 
     t0 = time.perf_counter()
-    ids, scores = frozen_iqa.score(work / "model.npz", feats, work / "scores.csv")
+    _, scores = frozen_iqa.score(work / "model.npz", feats, work / "scores.csv")
     t_score = time.perf_counter() - t0
 
-    by_stem = {Path(str(i)).stem: s for i, s in zip(ids, scores)}
-    test = [r for r in rows if r["set"] == "test"]
-    pred = np.array([by_stem[Path(r["image_name"]).stem] for r in test])
+    pred = scores[test_rows]
     y = np.array([float(r["MOS"]) for r in test])
     np.savez(work / "test_predictions.npz", pred=pred, y=y)          # for scripts/rebuild_tables.py
     print(f"official test split, {len(test)} images: SRCC {evaluate.srcc(pred, y):.4f}  PLCC {evaluate.plcc(pred, y):.4f}")

@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from frozen_iqa import config, evaluate, pipeline
-from frozen_iqa.features import save_features
+from frozen_iqa.features import align, feature_meta, save_features
 from frozen_iqa.reader import Reader, fit_reader
 
 
@@ -27,11 +27,59 @@ def test_round_trip_through_files(tmp_path):
     assert evaluate.srcc(scores[120:], y[120:]) > 0.8
 
 
+def test_filename_join_refuses_ambiguous_or_reused_rows(tmp_path):
+    ids = ["train/a.jpg", "test/a.png"]
+    assert align(ids, ["train/a", "a.png"]).tolist() == [0, 1]
+    with pytest.raises(SystemExit, match="ambiguous"):
+        align(ids, ["a"])
+    with pytest.raises(SystemExit, match="same feature row"):
+        align(ids, ["train/a.jpg", "a.jpg"])
+    with pytest.raises(SystemExit, match="duplicate feature id"):
+        align(["a.jpg", "a.jpg"], ["a.jpg"])
+    save_features(tmp_path / "features.npz", ids, np.zeros((2, 3, 1)))
+    labels = tmp_path / "labels.csv"
+    labels.write_text("id,score,set\ntrain/a,1,training\na.jpg,2,test\n")
+    with pytest.raises(SystemExit, match="selected and excluded labels overlap"):
+        pipeline.fit(tmp_path / "features.npz", labels, tmp_path / "model.npz", where="set=training")
+
+
+def test_saved_reader_rejects_incompatible_feature_archives(tmp_path):
+    X, y = synthetic(12)
+    ids = [f"img{i}.jpg" for i in range(len(y))]
+    meta = {**feature_meta(), "model_id": "local", "revision": "source-digest"}
+    save_features(tmp_path / "fit.npz", ids, X, meta)
+    (tmp_path / "labels.csv").write_text("id,score\n" + "\n".join(f"{i},{v}" for i, v in zip(ids, y)))
+    model = tmp_path / "model.npz"
+    pipeline.fit(tmp_path / "fit.npz", tmp_path / "labels.csv", model, setting=(1, 1), verbose=False)
+    for field, blocks, new_meta in [
+        ("revision", X, {**meta, "revision": "another-source"}),
+        ("blocks", X[:, ::-1], {**meta, "blocks": meta["blocks"][::-1]}),
+        ("dimensions", X[:, :, :-1], meta),
+        ("max_patches", X, {**meta, "max_patches": 512}),
+    ]:
+        save_features(tmp_path / "score.npz", ids, blocks, new_meta)
+        with pytest.raises(ValueError, match=field):
+            pipeline.score(model, tmp_path / "score.npz")
+
+
+def test_fit_requires_finite_scalar_targets_and_usable_folds():
+    X, y = synthetic(12)
+    groups = np.repeat(np.arange(3), 4)
+    reader = fit_reader(X, y[:, None], groups=groups)
+    assert reader.info["folds"] == 3 and reader.predict(X).shape == y.shape
+    with pytest.raises(ValueError, match="two folds"):
+        fit_reader(X, y, groups=np.zeros(len(y)))
+    y[0] = np.nan
+    with pytest.raises(ValueError, match="finite"):
+        fit_reader(X, y, setting=(1, 1))
+
+
 @pytest.mark.parametrize("cholesky", [False, True])
 def test_solve_matches_brute_force(monkeypatch, cholesky):
     """The package's kernel solve (eigendecomposition path and Cholesky path) equals a plain numpy computation of the stated formula."""
     monkeypatch.setattr(config, "SHARE_MAX", 0 if cholesky else 2000)
-    Xtr, ytr = synthetic(50, seed=1)
+    n = 52  # an even number of unordered pairs distinguishes the two median formulas
+    Xtr, ytr = synthetic(n, seed=1)
     Xte, _ = synthetic(10, seed=2)
     mult, lam = 1.0, 10.0
     K, Kt = 0, 0
@@ -40,10 +88,10 @@ def test_solve_matches_brute_force(monkeypatch, cholesky):
         mu, sd = A.mean(0), A.std(0)
         A, T = (A - mu) / sd, (Xte[:, b].astype(float) - mu) / sd
         D = np.linalg.norm(A[:, None] - A[None], axis=-1)
-        width = mult * np.median(D[~np.eye(50, dtype=bool)])
+        width = mult * np.median(D[~np.eye(n, dtype=bool)])
         K, Kt = K + np.exp(-D ** 2 / (2 * width ** 2)), Kt + np.exp(-np.linalg.norm(T[:, None] - A[None], axis=-1) ** 2 / (2 * width ** 2))
     ym = ytr.mean()
-    want = (Kt / 3) @ np.linalg.solve(K / 3 + lam * np.eye(50), ytr - ym) + ym
+    want = (Kt / 3) @ np.linalg.solve(K / 3 + lam * np.eye(n), ytr - ym) + ym
     got = fit_reader(Xtr, ytr, setting=(mult, lam)).predict(Xte)
     assert np.abs(got - want).max() < 1e-9
 
@@ -71,3 +119,16 @@ def test_weighted_srcc_and_paired_bootstrap():
     assert abs(evaluate.weighted_srcc(p, y, np.ones((1, 200)))[0] - evaluate.srcc(p, y)) < 1e-12
     r = evaluate.paired_bootstrap(p, p, y, np.arange(200) // 4, n_boot=40)
     assert r["a_minus_b"]["point"] == 0 and r["a_minus_b"]["ci95"] == [0, 0]
+
+
+def test_evaluation_rejects_missing_items_or_data():
+    y = np.arange(3, dtype=float)
+    W = np.ones((1, 3))
+    with pytest.raises(ValueError, match="distinct known items"):
+        evaluate.common_fit_within_cell([y], y, ["A", "C", "D"], [0, 0, 0], [("A", "B")], W)
+    with pytest.raises(ValueError, match="zip"):
+        evaluate.common_fit_within_cell([y], y, ["A", "C", "D"], [0, 0, 0], [("A", "C"), ("A", "D")], W)
+    with pytest.raises(ValueError, match="zip"):
+        evaluate.paired_gap([W], [W, W])
+    with pytest.raises(ValueError, match="finite"):
+        evaluate.weighted_srcc([0, 1, np.nan], y, W)

@@ -27,7 +27,9 @@ class _Block:
         self.sa = (self.A ** 2).sum(1)
         self.D2 = np.maximum(self.sa[:, None] + self.sa[None, :] - 2 * self.A @ self.A.T, 0)
         n = len(X)
-        self.w0 = float(np.sqrt(max(np.median(self.D2[~np.eye(n, dtype=bool)]), 1e-12)))   # exact median off-diagonal distance
+        distances = self.D2[~np.eye(n, dtype=bool)]
+        np.sqrt(distances, out=distances)
+        self.w0 = float(max(np.median(distances, overwrite_input=True), 1e-6))
 
     def cross_d2(self, Xte):
         """Squared distances from new rows to the fit rows: [m, n]."""
@@ -86,9 +88,15 @@ def make_folds(n, seed=config.SEED, k=config.INNER_FOLDS, groups=None):
 
 def select(X, y, folds, mults=config.MULTS, penalties=config.PENALTIES):
     """Inner cross-validation over (mult, penalty). -> (best (mult, penalty), {(mult, penalty): summed squared error})."""
-    y, folds = np.asarray(y, float), np.asarray(folds)
+    X, y = _fit_arrays(X, y)
+    folds = np.asarray(folds)
+    if folds.shape != y.shape or not np.issubdtype(folds.dtype, np.integer):
+        raise ValueError("inner CV needs one integer fold assignment per row")
+    labels, sizes = np.unique(folds, return_counts=True)
+    if len(labels) < 2 or len(y) - sizes.max() < 2:
+        raise ValueError("inner CV needs at least two folds and two training rows in every fold")
     err = {}
-    for f in sorted(set(folds.tolist())):
+    for f in labels:
         tr, va = folds != f, folds == f
         blocks = [_Block(X[tr, b]) for b in range(X.shape[1])]
         d2va = [bl.cross_d2(X[va, b]) for b, bl in enumerate(blocks)]
@@ -98,6 +106,8 @@ def select(X, y, folds, mults=config.MULTS, penalties=config.PENALTIES):
             Kva = _cross(blocks, d2va, m, scales)
             for lam, a in solve_paths(K, y[tr] - ym, penalties).items():
                 err[(m, lam)] = err.get((m, lam), 0.0) + float(((Kva @ a + ym - y[va]) ** 2).sum())
+    if not err or not np.isfinite(list(err.values())).all():
+        raise ValueError("inner CV did not produce finite grid errors")
     return min(err, key=lambda k: (err[k], -k[1], k[0])), err
 
 
@@ -126,7 +136,10 @@ class Reader:
 
     def predict(self, X, batch=2048):
         """Scores for feature rows X [m, B, D]."""
-        blocks, X = self._prepare(), np.asarray(X)
+        X = np.asarray(X)
+        if X.ndim != 3 or X.shape[1:] != self.X.shape[1:] or not np.isfinite(X).all():
+            raise ValueError("prediction needs finite features with the fitted block dimensions")
+        blocks = self._prepare()
         out = np.empty(len(X))
         for i in range(0, len(X), batch):
             d2 = [bl.cross_d2(X[i:i + batch, b]) for b, bl in enumerate(blocks)]
@@ -134,31 +147,56 @@ class Reader:
         return out
 
     def save(self, path):
+        meta = config.as_dict()
+        for field in ("model_id", "revision", "blocks", "max_patches"):
+            del meta[field]
+        meta.update(self.info.get("feature_signature", {}))
         atomic_savez(path, X=self.X, alpha=self.alpha, ym=self.ym, mult=self.mult, lam=self.lam, w0=np.array(self.w0), scales=np.array(self.scales),
-                     meta=np.array(json.dumps({**config.as_dict(), "info": self.info})))
+                     meta=np.array(json.dumps({**meta, "info": self.info})))
 
     @classmethod
     def load(cls, path):
-        z = np.load(path, allow_pickle=False)
-        meta = json.loads(str(z["meta"]))
-        return cls(z["X"], z["alpha"], z["ym"], z["mult"], z["lam"], z["w0"], z["scales"], meta.get("info"))
+        with np.load(path, allow_pickle=False) as z:
+            meta = json.loads(str(z["meta"]))
+            return cls(z["X"], z["alpha"], z["ym"], z["mult"], z["lam"], z["w0"], z["scales"], meta.get("info"))
+
+
+def _fit_arrays(X, y):
+    X, y = np.asarray(X, np.float32), np.asarray(y, float)
+    if y.ndim == 2 and y.shape[1] == 1:
+        y = y[:, 0]
+    if X.ndim != 3 or min(X.shape[1:]) < 1 or len(X) < 2 or y.shape != (len(X),):
+        raise ValueError("fit needs at least two feature rows [n, blocks, dimensions] and one scalar target per row")
+    if not np.isfinite(X).all() or not np.isfinite(y).all():
+        raise ValueError("fit needs finite features and targets")
+    return X, y
 
 
 def fit_reader(X, y, groups=None, setting=None, seed=config.SEED, mults=config.MULTS, penalties=config.PENALTIES, folds=config.INNER_FOLDS):
     """Fit on features X [n, B, D] and scores y [n].
     The (mult, penalty) comes from inner CV unless `setting` is given. `groups` keeps each group inside one inner fold."""
-    X, y = np.asarray(X, np.float32), np.asarray(y, float)
-    info = {"n": int(len(y)), "folds": folds}
+    X, y = _fit_arrays(X, y)
+    if groups is not None and np.shape(groups) != y.shape:
+        raise ValueError("fit needs one group per row")
+    info = {"n": len(y), "folds": 0}
     t0 = time.perf_counter()
     if setting is None:
-        setting, err = select(X, y, make_folds(len(y), seed, folds, groups), mults, penalties)
+        if folds < 2:
+            raise ValueError("inner CV needs at least two folds")
+        assignments = make_folds(len(y), seed, folds, groups)
+        setting, err = select(X, y, assignments, mults, penalties)
+        info["folds"] = len(np.unique(assignments))
         info["cv_seconds"] = time.perf_counter() - t0
         info["cv_rmse"] = {f"{m},{l}": float(np.sqrt(e / len(y))) for (m, l), e in err.items()}
     mult, lam = setting
+    if not np.isfinite([mult, lam]).all() or min(mult, lam) <= 0:
+        raise ValueError("width multiplier and ridge penalty must be finite and positive")
     t1 = time.perf_counter()
     blocks = [_Block(X[:, b]) for b in range(X.shape[1])]
     K, scales = _gram(blocks, mult)
     ym = y.mean()
     alpha = solve_paths(K, y - ym, [lam])[lam]
+    if not np.isfinite(alpha).all():
+        raise ValueError("fit did not produce finite coefficients")
     info.update(final_fit_seconds=time.perf_counter() - t1, mult=float(mult), penalty=float(lam))
     return Reader(X, alpha, ym, mult, lam, [b.w0 for b in blocks], scales, info)

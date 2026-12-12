@@ -3,8 +3,11 @@
 The tower is cut after the last wanted block (nothing later is computed). Images are fed at fp32 through the
 NaFlex processor with at most MAX_PATCHES patches. Work is written in part files, so a rerun resumes.
 """
+import hashlib
+import json
 import shutil
 import time
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -29,7 +32,7 @@ def list_images(source):
 
 
 class Encoder:
-    """The frozen tower with block hooks. model_path overrides the Hub id (a local copy of the same revision)."""
+    """The frozen tower with block hooks. model_path overrides the pinned Hub source."""
 
     def __init__(self, device=None, model_path=None):
         import torch
@@ -39,10 +42,7 @@ class Encoder:
         torch.backends.cuda.matmul.allow_tf32 = False
         torch.backends.cudnn.allow_tf32 = False
         src, rev = (model_path, None) if model_path else (config.MODEL_ID, config.REVISION)
-        try:
-            self.proc = AutoProcessor.from_pretrained(src, backend="pil", revision=rev)
-        except TypeError:                                     # older transformers: no `backend` argument
-            self.proc = AutoProcessor.from_pretrained(src, use_fast=False, revision=rev)
+        self.proc = AutoProcessor.from_pretrained(src, backend="pil", revision=rev)
         self.model = AutoModel.from_pretrained(src, revision=rev, dtype=torch.float32, attn_implementation="sdpa").to(self.device).eval()
         layers = self.model.vision_model.encoder.layers
         assert len(layers) == config.N_BLOCKS, f"{len(layers)} vision blocks, expected {config.N_BLOCKS}"
@@ -70,18 +70,54 @@ class Encoder:
             return torch.stack(feats, 1).cpu().numpy()
 
 
+def _file_digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def _digest(entries):
+    return hashlib.sha256(json.dumps(entries, sort_keys=True).encode()).hexdigest()
+
+
 def extract(images, out, device=None, model_path=None, batch=config.BATCH, chunk=config.CHUNK, workers=4, progress=True):
     """Cache block features of every image in `images` (directory or list file) to `out` (.npz). Interrupted runs resume from the part files next to it."""
     from concurrent.futures import ThreadPoolExecutor
+
+    import torch
     from PIL import Image
+
     out = Path(out)
     ids, paths = list_images(images)
     if not ids:
         raise SystemExit(f"no images found in {images}")
+    if batch < 1 or chunk < 1:
+        raise ValueError("batch and chunk sizes must be positive")
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    meta = feature_meta()
+    if model_path is not None:
+        model_path = Path(model_path).resolve(strict=True)
+        # from_pretrained reads the configs, tokenizer and weight files in this directory.
+        model_files = sorted(p for p in model_path.iterdir() if p.is_file())
+        meta.update(model_id="local", revision=_digest([(p.name, _file_digest(p)) for p in model_files]))
+    source_files = [(str(p.resolve()), _file_digest(p)) for p in paths]
+    run = _digest([list(zip(ids, source_files, strict=True)), meta, config.HIDDEN, config.N_BLOCKS,
+                   device, batch, chunk, torch.__version__, version("transformers"), version("pillow")])
     parts = out.with_name(out.name + ".parts")
     parts.mkdir(parents=True, exist_ok=True)
     spans = [(i, min(i + chunk, len(ids))) for i in range(0, len(ids), chunk)]
-    todo = [s for s in spans if not (parts / f"{s[0]:08d}.npz").exists()]
+    todo, chunks = [], {}
+    for lo, hi in spans:
+        path = parts / f"{lo:08d}.npz"
+        if not path.exists():
+            todo.append((lo, hi))
+            continue
+        with np.load(path, allow_pickle=False) as part:
+            if "run" not in part or str(part["run"]) != run or part["ids"].tolist() != ids[lo:hi]:
+                raise SystemExit(f"{path} is from a different or unverifiable extraction; remove {parts} to restart")
+            blocks = part["blocks"]
+            if blocks.shape != (hi - lo, len(config.BLOCKS), config.HIDDEN) or blocks.dtype != np.float32:
+                raise ValueError(f"{path} has an invalid feature array")
+            chunks[lo] = blocks
     enc, load_s, done = None, 0.0, 0
 
     def read(p):
@@ -97,14 +133,12 @@ def extract(images, out, device=None, model_path=None, batch=config.BATCH, chunk
             feats = []
             for b in range(lo, hi, batch):
                 feats.append(enc.encode(list(pool.map(read, paths[b:min(b + batch, hi)]))))
-            atomic_savez(parts / f"{lo:08d}.npz", ids=np.array(ids[lo:hi]), blocks=np.concatenate(feats))
+            chunks[lo] = np.concatenate(feats)
+            atomic_savez(parts / f"{lo:08d}.npz", run=np.array(run), ids=np.array(ids[lo:hi]), blocks=chunks[lo])
             done += hi - lo
             if progress:
                 print(f"extracted {hi}/{len(ids)} images ({done / (time.perf_counter() - t0):.1f} img/s on {enc.device})", flush=True)
-    chunks = [np.load(parts / f"{lo:08d}.npz") for lo, _ in spans]
-    got = np.concatenate([c["ids"] for c in chunks])
-    if list(got) != ids:
-        raise SystemExit(f"{parts} holds parts from a different image list; delete it to start over")
-    save_features(out, got, np.concatenate([c["blocks"] for c in chunks]), {**feature_meta(), "model_load_seconds": load_s, "encode_seconds": time.perf_counter() - t0})
+    save_features(out, ids, np.concatenate([chunks[lo] for lo, _ in spans]),
+                  {**meta, "model_load_seconds": load_s, "encode_seconds": time.perf_counter() - t0})
     shutil.rmtree(parts)
     return out
