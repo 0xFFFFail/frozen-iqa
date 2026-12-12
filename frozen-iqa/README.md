@@ -30,7 +30,10 @@ frozen-iqa score   --model model.npz --feats feats.npz --out scores.csv
 
 `labels.csv` has an `id` column (the image's path relative to the folder, or its file name, with or without
 extension) and a `score` column; `--id-col`, `--score-col` and `--where COL=VALUE` adapt other files. `fit`
-prints the chosen settings and the time taken. The same steps are Python functions:
+requires unambiguous filename matches and prints the chosen settings and time taken. Fit and score feature
+archives must agree on encoder identity, block order, dimensions and patch budget. Refit readers saved before
+feature provenance was recorded, and restart any interrupted extraction left by the earlier package version.
+The same steps are Python functions:
 
 ```python
 import frozen_iqa
@@ -93,9 +96,9 @@ extraction is the cost, 29 images/s on the GPU and 0.7 images/s on an 8-core CPU
 value; see its docstring for the manifest format. The tests in `tests/` run in a few seconds; one optional test
 refits on cached real KonIQ-10k features when they are present in `local/` (or `FROZEN_IQA_REAL_DIR`).
 
-`python scripts/rebuild_tables.py --all` checks the paper's Tables 1 to 6, B1, B2, C1, D1, E1 and F1, and the numbers it prints in running text, against the per-image predictions and stored summaries in
-the sibling `supplement/` folder (about two minutes on 4 CPU threads). It marks every printed number RECOMPUTED, READ from a stored
-summary, or QUOTED from a cited paper; `supplement/TABLE_SOURCES.md` says which cells are which.
+`python scripts/rebuild_tables.py --all` reports 92 RECOMPUTED, 67 READ and 10 QUOTED entries from the paper's
+tables and selected prose. Quoted values are shown for context. See the [coverage list](../supplement/TABLE_SOURCES.md).
+The example quickstart manifest illustrates scoring without expected values.
 
 ```bash
 pytest

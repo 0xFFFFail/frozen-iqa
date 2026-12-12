@@ -4,8 +4,9 @@ Code and data for **"Frozen Features for Image Quality Assessment: What Minimal 
 Stops"** (Rashad Basharat, 2026). Preprint: [doi:10.5281/zenodo.25097641](https://doi.org/10.5281/zenodo.25097641).
 
 How far can image quality assessment go by reading a frozen model better, with no GPU required? This repository
-reads three depths of a frozen SigLIP2 encoder and fits a closed-form kernel ridge regression on top. Once
-features are stored, fitting a new quality rule is a CPU refit of seconds, not a training run.
+reads three depths of a frozen SigLIP2 encoder and fits a closed-form kernel ridge regression on top. With cached
+features, the measured CPU refit took 13 seconds at fixed settings (available through Python) or 2.3 minutes
+with the full settings grid (used by the CLI).
 
 | KonIQ-10k official test split | SRCC |
 |---|---|
@@ -14,6 +15,8 @@ features are stored, fitting a new quality rule is a CPU refit of seconds, not a
 | Released OneAlign checkpoint, rerun on the same images | 0.941 |
 | Published Q-Align, DeQA-Score, TeMu-IQA | 0.940 to 0.946 |
 | LoRA fine-tune of the same encoder | 0.958 |
+
+The official KonIQ-10k test split informed recipe design. KADID-10k and UHD-IQA were held out from design.
 
 Reading three depths instead of one middle block also helps on two datasets not used in design (KADID-10k
 +0.038, UHD-IQA +0.028). The limit is synthetic distortion: within one distortion type and strength, the
@@ -25,11 +28,11 @@ reader orders images only weakly. The paper has the details, intervals and limit
   KonIQ-10k quickstart (including a 1,000-image path that runs on a laptop CPU). Start with its
   [README](frozen-iqa/README.md).
 - [`supplement/`](supplement/): per-image predictions, splits and stored summaries behind the paper's tables.
-  `python frozen-iqa/scripts/rebuild_tables.py --all` recomputes or cross-checks every table cell;
-  [`TABLE_SOURCES.md`](supplement/TABLE_SOURCES.md) says which.
+  `python frozen-iqa/scripts/rebuild_tables.py --all` reports 92 recomputed, 67 stored and 10 quoted entries across
+  the tables and selected prose. [`TABLE_SOURCES.md`](supplement/TABLE_SOURCES.md) records the coverage.
 
-All datasets are public and are not bundled; you download them yourself. Model revisions are pinned in
-`frozen-iqa/src/frozen_iqa/config.py`.
+Download the images from their dataset owners. The package pins SigLIP2 in `frozen-iqa/src/frozen_iqa/config.py`.
+See the paper's reproducibility section for the other model revisions.
 
 ## Quick start
 

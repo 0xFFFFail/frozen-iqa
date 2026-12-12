@@ -1,6 +1,6 @@
 # Table sources
 
-Where every number in Tables 1 to 6, B1, B2, C1, D1, E1 and F1 of the paper (revision 9), and the numbers it prints in running text, comes from, and what `frozen-iqa/scripts/rebuild_tables.py --all` does with it.
+Sources for the entries checked from Tables 1 to 6, B1, B2, C1, D1, E1 and F1 of the paper and selected prose. The expected values follow revision 9 with the SPAQ and UHD-IQA protocol corrections below.
 
 Three statuses, printed beside every cell:
 
@@ -8,9 +8,9 @@ Three statuses, printed beside every cell:
 - **READ** — a number taken from a stored summary (`data/stored_summaries.json`, which names the result file and field each value came from). The predictions behind it were not kept, so the script shows only that the paper quotes the stored value. A READ cell is not reproduced.
 - **QUOTED** — printed in a cited paper; never rerun, never checked.
 
-The script compares each value with the paper's printed text at the precision the paper prints (half-up rounding) and exits with status 1 on any difference. Current result: no difference in any RECOMPUTED or READ cell (see the counts at the end).
+The script compares RECOMPUTED and READ values with the expected text at the printed precision (half-up rounding) and exits with status 1 on any difference.
 
-Result files are named relative to the (unreleased) result tree. Numbers the paper prints only in running text or bullets form the group `prose` (`--table prose`), listed by section at the end.
+Result files are named relative to the (unreleased) result tree. The `prose` group (`--table prose`) checks the entries listed by section at the end.
 
 ## Table 1. KonIQ-10k official test (n = 2,015)
 
@@ -25,9 +25,9 @@ Result files are named relative to the (unreleased) result tree. Numbers the pap
 | Cells | Status | Source |
 |---|---|---|
 | KADID-10k K, K+depth, depth gain | RECOMPUTED | `data/table2/kadid_ten_splits.npz` (ten 65 / 16 reference splits, 2,000 test photos each; copied from `round18a/round18a_c1_kadid_{0..9}.npz`, which match `round16` split 0 exactly); one weight per reference over the 71 references that are tested at least once; seed 16190 |
-| UHD-IQA K, K+depth, depth gain | RECOMPUTED | `data/table2/uhd_test.npz` (900 official test photos; `universe` = the link component of all 6,073 photos, 6,063 components); seed 16191 |
-| SPAQ K, K+depth, depth gain, K+depth minus K+both | RECOMPUTED | `data/table2/spaq_ten_splits.npz` (ten 80 / 20 splits from `round16/snap/round16_preds_spaq_s{0..9}.npz`; 9,634 link components); seed 16192 |
-| KADID-10k and UHD-IQA, K+depth minus K+both | READ | `round16/round16_r162v.json`. K+both predictions were kept for one KADID split only |
+| UHD-IQA K, K+depth, depth gain | RECOMPUTED | `data/table2/uhd_test.npz` (900 official test photos in 900 linked groups, with 900 draws per bootstrap replicate from these test groups); seed 16191 |
+| SPAQ K, K+depth, depth gain, K+depth minus K+both | RECOMPUTED | `data/table2/spaq_ten_splits.npz` (ten 80 / 20 splits from `round16/snap/round16_preds_spaq_s{0..9}.npz`). In each split, keep the lexicographically smallest dataset photo ID in each tested linked group (2,160 photos per split). A group's bootstrap weight is shared across splits and arms. Seed 16192 |
+| KADID-10k and UHD-IQA, K+depth minus K+both | READ | `round16/round16_r162v.json`. The UHD-IQA interval uses the archived full-archive resampling because the paired K+both predictions are absent from the supplement. K+both predictions were kept for one KADID split only |
 | LIVE Challenge, all four cells | READ | `round16/round16_r163v.json`, `sets.clive.home`. LIVE Challenge predictions were not kept |
 
 ## Table 3. Depth against the best single depth
@@ -36,7 +36,7 @@ All six cells are RECOMPUTED from the `pred__best_single` and `pred__K+depth` ar
 
 ## Table 4. SPAQ readers on a generic and a KonIQ-10k-adapted encoder
 
-All 12 cells (the four rows' generic and adapted means and gains) are RECOMPUTED from `data/table4/spaq_adaptation_ten_splits.npz` (MOS and the five attribute scores of the ten splits' test photos, 2,217 to 2,232 per split, with the final-layer and three-depth predictions from the generic and adapted caches; `round19/units/r193_s{0..9}`). One weight per link component over all ten splits, seed 16192. Attribute rows are the mean of the five attributes' SRCCs.
+All 12 cells (generic and adapted means and gains) are RECOMPUTED from `data/table4/spaq_adaptation_ten_splits.npz` (`round19/units/r193_s{0..9}`). Each split uses the same 2,160 representatives as Table 2 for every arm and target, with one weight per linked group shared across splits (seed 16192). Attribute rows are the mean of the five attributes' SRCCs.
 
 ## Table 5. K+depth on KADID-10k beside published scores
 
@@ -58,9 +58,11 @@ All 12 cells (the four rows' generic and adapted means and gains) are RECOMPUTED
 
 All 13 cells are READ from `round16/round16_r165v.json`. The out-of-fold predictions were not kept, so nothing is recomputed. Differences for the concatenation and mean-of-three rows are stored as comparison minus K+depth; the script reverses the sign and the interval. The K+depth column (0.948) is the stored out-of-fold K+depth read, checked once per row.
 
+Table B1 averages SRCC computed separately in the five outer folds (K 0.936070, K+depth 0.947524). Appendix A reports SRCC after pooling the 7,046 out-of-fold predictions from the recipe-selection run (`round15/round15_r153.json`, `selection_side.reads_point`, K 0.9354 and K+depth 0.9471).
+
 ## Table B2. Depth on two other encoders
 
-All 24 cells are RECOMPUTED from `data/tableB2/{kadid,uhdiqa,koniq}.npz`: per-photo predictions of K (block 10), K+depth (blocks 7, 10, 12) and the training-selected best single block (`best_single`) for CLIP-L/14 (`clip`) and DINOv2-L (`dino`), copied from `round21/round21_cell_matched_*.npz`. Photo ids, labels, splits and resampling groups are those of the Table 1 and Table 2 files. Seeds 16190 (KADID-10k), 16191 (UHD-IQA) and 9011 (KonIQ-10k).
+All 24 cells are RECOMPUTED from `data/tableB2/{kadid,uhdiqa,koniq}.npz`: per-photo predictions of K (block 10), K+depth (blocks 7, 10, 12) and the training-selected best single block (`best_single`) for CLIP-L/14 (`clip`) and DINOv2-L (`dino`), copied from `round21/round21_cell_matched_*.npz`. Photo IDs, labels, splits and resampling groups are those of the Table 1 and Table 2 files, including the restriction to the 900 official UHD-IQA test groups. Seeds 16190 (KADID-10k), 16191 (UHD-IQA) and 9011 (KonIQ-10k).
 
 ## Table C1. Cost on one consumer machine
 
@@ -85,8 +87,8 @@ All nine cells are READ (`round17/round17_r170.json`, `round17/round17_r175.json
 | Appendix A, "Other encoders in K+both" | K+depth 0.9478; K+both 0.9483 | RECOMPUTED; READ | Table 1 file, seed 9011; `round15/round15_r153.json` |
 | Appendix A, "Trained comparators" | LoRA minus its head alone 0.084 [0.075, 0.094] | RECOMPUTED | Table 1 file, seed 9011 |
 | Section 5.3 | three widths recover 0.7% [-5.0%, +6.2%] of the depth gain | READ | `round16/round16_r165v.json`, `capacity_share_M_recovers_of_S_minus_K` |
-| Section 6.2 | generic K+depth within 0.0007 of the adapted final layer (attributes) | RECOMPUTED | Table 4 file, seed 16192 |
-| Appendix C, "Adapt once" | two interactions; generic K+depth 0.0046 below the adapted final layer (MOS); final layer minus three depths on MOS; depth's lead on the attributes | RECOMPUTED | Table 4 file, seed 16192. The per-attribute gains of that paragraph are not checked |
+| Section 6.2 | generic K+depth within 0.0009 of the adapted final layer (attributes) | RECOMPUTED | Table 4 file, seed 16192 |
+| Appendix C, "Adapt once" | two interactions; generic K+depth 0.0045 below the adapted final layer (MOS); final layer minus three depths on MOS; depth's lead on the attributes | RECOMPUTED | Table 4 file, seed 16192. The five per-attribute gains are in the regenerated summaries |
 | Section 7.2 and Appendix D | 0.888 and 0.968 (K+depth on KADID-10k, reference-disjoint and random-by-image 80 / 20 splits); 0.882 [0.861, 0.904] on the Table 2 splits; 0.795 on UHD-IQA | RECOMPUTED | `data/table5/kadid_temu_ref.npz`, `kadid_temu_img.npz` (per-split SRCC of the per-photo predictions, `round17/round17_p_temu_*_s*.json`, averaged); the Table 2 files |
 | Section 7.2 and Appendix D | TeMu-IQA-I printed 0.943 | QUOTED | printed in the cited paper; its split unit is not stated |
 | Appendix F, "Further pick rows" | exact best pick, lookup 7 of 41 (17% [7%, 32%]); K+depth 0% [0%, 8.6%] | RECOMPUTED; READ | partition and labels as Table 6; `round18b/round18b_uncertainty.json` |
@@ -112,4 +114,4 @@ Other numbers in the appendix prose (for example the single-depth control, refer
 | F1 | 0 | 9 | 0 |
 | prose | 14 | 9 | 1 |
 
-For the RECOMPUTED cells of Tables 1 to 4 and 6 the recomputed points and interval endpoints were also compared with the stored ones (for example KADID-10k K 0.84354 [0.81962, 0.87378], UHD-IQA best single depth 0.78602 [0.75551, 0.81405], KonIQ-10k OneAlign 0.94097 [0.93403, 0.94682]); they agree to the digits stored.
+The `protocol_2026_12_12` entry in `data/stored_summaries.json` records the recomputed SPAQ and UHD-IQA points and intervals at full precision, including the five Appendix C per-attribute gains.

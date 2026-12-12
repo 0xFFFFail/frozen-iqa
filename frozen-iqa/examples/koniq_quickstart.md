@@ -42,10 +42,11 @@ Official split, 2,015 test images, SRCC:
 | Reference run (research code, stored predictions) | 7,046 | 0.9478 | |
 | This package, refit on the same features | 7,058 (all official training images) | 0.9479 | 0.955 |
 
-The accompanying paper reports about 0.95 on the full set. (The reference run used 7,046 of the 7,058 official
-training images because 12 were excluded by an overlap rule of the original study, so the two rows differ by
-about 0.0001.) Refitting the package on the reference run's exact 7,046 images and features reproduces the
-reference run's 2,015 test predictions to 8e-12.
+To replay the paper's Q-Align training selection, read the `id` column of
+[`koniq_training_list.csv`](../../supplement/data/manifests/koniq_training_list.csv), remove `koniq:` and append
+`.jpg` to join against the official CSV's `image_name`, then give the quickstart a copy of the official CSV with
+those 7,046 training rows in manifest order and all official test rows. With the reference features, this reproduces the
+2,015 stored test predictions to 8e-12.
 
 ## Measured timings
 
