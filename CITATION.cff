@@ -6,7 +6,7 @@ authors:
     given-names: Rashad
     orcid: "https://orcid.org/0009-0006-0888-7365"
     affiliation: Independent Researcher
-doi: 10.5281/zenodo.25097641
+doi: 10.5281/zenodo.25097640
 date-released: 2026-12-11
 license: MIT
 repository-code: "https://github.com/0xFFFFail/frozen-iqa"
@@ -18,7 +18,7 @@ preferred-citation:
     - family-names: Basharat
       given-names: Rashad
       orcid: "https://orcid.org/0009-0006-0888-7365"
-  doi: 10.5281/zenodo.25097641
+  doi: 10.5281/zenodo.25097640
   year: 2026
   publisher:
     name: Zenodo

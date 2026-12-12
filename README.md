@@ -1,7 +1,7 @@
 # Frozen Features for Image Quality Assessment
 
 Code and data for **"Frozen Features for Image Quality Assessment: What Minimal Training Buys and Where It
-Stops"** (Rashad Basharat, 2026). Preprint: [doi:10.5281/zenodo.25097641](https://doi.org/10.5281/zenodo.25097641).
+Stops"** (Rashad Basharat, 2026). Preprint: [doi:10.5281/zenodo.25097640](https://doi.org/10.5281/zenodo.25097640).
 
 How far can image quality assessment go by reading a frozen model better, with no GPU required? This repository
 reads three depths of a frozen SigLIP2 encoder and fits a closed-form kernel ridge regression on top. With cached
@@ -52,7 +52,7 @@ python examples/koniq_quickstart.py --images PATH/TO/koniq10k/1024x768 --csv PAT
   title     = {Frozen Features for Image Quality Assessment: What Minimal Training Buys and Where It Stops},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25097641},
+  doi       = {10.5281/zenodo.25097640},
   note      = {Preprint}
 }
 ```

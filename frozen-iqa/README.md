@@ -106,7 +106,7 @@ pytest
 
 ## Citation
 
-Basharat, R. (2026). *Frozen Features for Image Quality Assessment: What Minimal Training Buys and Where It Stops.* Preprint, Zenodo. [doi:10.5281/zenodo.25097641](https://doi.org/10.5281/zenodo.25097641). See also [`CITATION.cff`](../CITATION.cff).
+Basharat, R. (2026). *Frozen Features for Image Quality Assessment: What Minimal Training Buys and Where It Stops.* Preprint, Zenodo. [doi:10.5281/zenodo.25097640](https://doi.org/10.5281/zenodo.25097640). See also [`CITATION.cff`](../CITATION.cff).
 
 ## License
 
